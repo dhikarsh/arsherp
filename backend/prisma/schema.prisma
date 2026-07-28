@@ -12,21 +12,27 @@ model User {
   email     String   @unique
   password  String
   fullName  String
-  role      String   // "admin", "sales", "consumer"
+  role      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  orders          Order[]
+  stockMovements  StockMovement[]
 }
 
 model Product {
   id          Int      @id @default(autoincrement())
   name        String
-  category    String   // "benih", "pakan", "ikan_konsumsi"
+  category    String
   unit        String
   price       Float?
   stock       Int      @default(0)
   description String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  orderItems      OrderItem[]
+  stockMovements  StockMovement[]
 }
 
 model Order {
@@ -34,7 +40,7 @@ model Order {
   userId      Int
   salesId     Int?
   orderDate   DateTime @default(now())
-  status      String   // "draft","confirmed","shipped","delivered"
+  status      String
   totalAmount Float    @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -52,4 +58,17 @@ model OrderItem {
 
   order        Order    @relation(fields: [orderId], references: [id])
   product      Product  @relation(fields: [productId], references: [id])
+}
+
+// ========== TAMBAHAN BARU ==========
+model StockMovement {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  quantity  Int
+  type      String   // "IN" atau "OUT"
+  note      String?
+  createdAt DateTime @default(now())
+  userId    Int?     // opsional, siapa yang melakukan
+  product   Product  @relation(fields: [productId], references: [id])
+  user      User?    @relation(fields: [userId], references: [id])
 }
